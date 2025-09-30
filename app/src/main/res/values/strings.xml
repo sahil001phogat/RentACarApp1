@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Rent A Car</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="rent_car">Rent Car</string>
+    <string name="favorite">♡ Favorite</string>
+    <string name="favorited">♥ Favorited</string>
+    <string name="cancel">Cancel</string>
+    <string name="save_rental">Save Rental</string>
+    <string name="credits_format">Credits: %d</string>
+    <string name="daily_cost_format">%d credits/day</string>
+    <string name="kilometers_format">%d km</string>
+    <string name="total_cost_format">Total Cost: %d credits</string>
+    <string name="available_credits_format">Available Credits: %d</string>
+    <string name="selected_days_format">Selected: %d days</string>
+    <string name="insufficient_credits">Insufficient credits! You need %d credits but only have %d.</string>
+    <string name="rental_limit_exceeded">Rental exceeds maximum limit of 400 credits!</string>
+    <string name="car_rented_success">Car rented successfully!</string>
+    <string name="rental_cancelled">Rental cancelled</string>
+    <string name="rent_failed">Failed to rent car</string>
+    <string name="search_hint">Search by name or model...</string>
+    <string name="sort_by">Sort by:</string>
+    <string name="favorites">Favorites</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="rental_duration">Rental Duration (Days):</string>
+    <string name="model_label">Model:</string>
+    <string name="year_label">Year:</string>
+    <string name="rating_label">Rating:</string>
+    <string name="kilometers_label">Kilometers:</string>
+    <string name="daily_cost_label">Daily Cost:</string>
+</resources>
