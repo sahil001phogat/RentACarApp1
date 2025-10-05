@@ -15,27 +15,49 @@ class CarRepository {
 
         var userCredits = 500
 
+        // NEW: Store the actual rental cost (not just daily cost)
+        private val rentalCosts = mutableMapOf<Int, Int>()
+
         fun getCars(): List<Car> = cars.filter { !it.isRented }
 
         fun getAllCars(): List<Car> = cars
 
         fun getFavoriteCars(): List<Car> = cars.filter { it.isFavorite }
 
-        fun rentCar(carId: Int): Boolean {
+        // FIXED: Accept totalCost parameter instead of calculating from dailyCost
+        fun rentCar(carId: Int, totalCost: Int): Boolean {
             val car = cars.find { it.id == carId }
-            return if (car != null && userCredits >= car.dailyCost) {
+            return if (car != null && userCredits >= totalCost) {
                 car.isRented = true
-                userCredits -= car.dailyCost
+                userCredits -= totalCost
+                // Store the actual rental cost for this car
+                rentalCosts[carId] = totalCost
                 true
             } else false
         }
 
-        fun cancelRental(carId: Int) {
+        // FIXED: Restore the actual rental cost (not just daily cost)
+        fun cancelRental(carId: Int): Boolean {
             val car = cars.find { it.id == carId }
-            car?.let {
-                it.isRented = false
-                userCredits += it.dailyCost
+            return if (car != null && car.isRented) {
+                car.isRented = false
+                // Restore the actual amount that was charged
+                val actualRentalCost = rentalCosts[carId] ?: car.dailyCost
+                userCredits += actualRentalCost
+                // Remove from rental costs map
+                rentalCosts.remove(carId)
+                true
+            } else {
+                false
             }
+        }
+
+        fun hasRentedCars(): Boolean {
+            return cars.any { it.isRented }
+        }
+
+        fun getRentedCars(): List<Car> {
+            return cars.filter { it.isRented }
         }
 
         fun toggleFavorite(carId: Int) {

@@ -204,4 +204,20 @@
             android:backgroundTint="@color/blue"
             android:layout_marginStart="@dimen/margin_small" />
     </LinearLayout>
+
+    <!-- NEW: Cancel Rental Button -->
+    <Button
+        android:id="@+id/cancelRentalButton"
+        style="@style/ButtonStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cancel Rental"
+        android:backgroundTint="@android:color/holo_red_light"
+        android:textColor="@android:color/white"
+        android:layout_marginStart="@dimen/margin_medium"
+        android:layout_marginEnd="@dimen/margin_medium"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="@dimen/margin_medium"
+        android:visibility="gone" />
+
 </LinearLayout>

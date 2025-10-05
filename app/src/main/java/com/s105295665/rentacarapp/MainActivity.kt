@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.*
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -37,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var nextButton: Button
     private lateinit var favoriteButton: Button
     private lateinit var rentButton: Button
+    private lateinit var cancelRentalButton: Button
 
     companion object {
         const val RENT_REQUEST_CODE = 1001
@@ -71,6 +73,7 @@ class MainActivity : AppCompatActivity() {
         nextButton = findViewById(R.id.nextButton)
         favoriteButton = findViewById(R.id.favoriteButton)
         rentButton = findViewById(R.id.rentButton)
+        cancelRentalButton = findViewById(R.id.cancelRentalButton)
     }
 
     private fun loadCars() {
@@ -85,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         setupSortSpinner()
         setupButtons()
         updateFavorites()
+        updateCancelButtonVisibility()
     }
 
     private fun updateCreditsDisplay() {
@@ -179,6 +183,11 @@ class MainActivity : AppCompatActivity() {
                 startActivityForResult(intent, RENT_REQUEST_CODE)
             }
         }
+
+        // FIXED: Cancel rental button functionality
+        cancelRentalButton.setOnClickListener {
+            showCancelRentalDialog()
+        }
     }
 
     private fun displayCurrentCar() {
@@ -221,7 +230,6 @@ class MainActivity : AppCompatActivity() {
             favoritesRecyclerView.visibility = View.VISIBLE
 
             val adapter = FavoriteCarAdapter(favoriteCars) { car ->
-                // Jump to the selected favorite car
                 val index = displayedCars.indexOfFirst { it.id == car.id }
                 if (index != -1) {
                     currentCarIndex = index
@@ -237,6 +245,77 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // FIXED: Update cancel button visibility
+    private fun updateCancelButtonVisibility() {
+        val hasRentedCars = CarRepository.hasRentedCars()
+        cancelRentalButton.visibility = if (hasRentedCars) View.VISIBLE else View.GONE
+    }
+
+    // FIXED: Show dialog to cancel rental with proper buttons
+    private fun showCancelRentalDialog() {
+        val rentedCars = CarRepository.getRentedCars()
+
+        if (rentedCars.isEmpty()) {
+            showSnackbar("No rented cars to cancel")
+            return
+        }
+
+        // If only ONE rented car, skip selection dialog and go straight to confirmation
+        if (rentedCars.size == 1) {
+            confirmCancelRental(rentedCars[0])
+            return
+        }
+
+        // If MULTIPLE rented cars, show selection dialog
+        val carNames = rentedCars.map { "${it.name} - ${it.dailyCost} credits/day" }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle("Select Rental to Cancel")
+            .setItems(carNames) { dialog, which ->
+                val selectedCar = rentedCars[which]
+                dialog.dismiss()
+                confirmCancelRental(selectedCar)
+            }
+            .setNegativeButton("Close") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    // FIXED: Confirm cancellation with YES/NO buttons
+    private fun confirmCancelRental(car: Car) {
+        AlertDialog.Builder(this)
+            .setTitle("Confirm Cancellation")
+            .setMessage("Are you sure you want to cancel the rental for ${car.name}?\n\n${car.dailyCost} credits will be restored to your account.")
+            .setPositiveButton("Yes, Cancel Rental") { dialog, _ ->
+                cancelRental(car)
+                dialog.dismiss()
+            }
+            .setNegativeButton("No, Keep Rental") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    // Cancel the rental and restore credits
+    private fun cancelRental(car: Car) {
+        if (CarRepository.cancelRental(car.id)) {
+            loadCars()
+            displayCurrentCar()
+            updateCreditsDisplay()
+            updateCancelButtonVisibility()
+
+            Snackbar.make(
+                findViewById(android.R.id.content),
+                "Rental cancelled for ${car.name}. ${car.dailyCost} credits restored!",
+                Snackbar.LENGTH_LONG
+            ).show()
+        } else {
+            showSnackbar("Failed to cancel rental")
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == RENT_REQUEST_CODE) {
@@ -249,6 +328,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     displayCurrentCar()
                     updateCreditsDisplay()
+                    updateCancelButtonVisibility()
                 }
                 RESULT_CANCELED -> {
                     showSnackbar(getString(R.string.rental_cancelled))

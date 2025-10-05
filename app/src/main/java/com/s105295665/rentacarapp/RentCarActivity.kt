@@ -1,5 +1,6 @@
 package com.s105295665.rentacarapp
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.*
@@ -10,7 +11,7 @@ import com.s105295665.rentacarapp.repository.CarRepository
 
 class RentCarActivity : AppCompatActivity() {
     private lateinit var car: Car
-    private var selectedDaysCount = 1  // CHANGED: Renamed from selectedDays
+    private var selectedDaysCount = 1
     private var totalCost = 0
 
     // UI Components
@@ -22,7 +23,7 @@ class RentCarActivity : AppCompatActivity() {
     private lateinit var carKilometers: TextView
     private lateinit var carCost: TextView
     private lateinit var daysSlider: Slider
-    private lateinit var selectedDaysText: TextView  // CHANGED: Renamed from selectedDays
+    private lateinit var selectedDaysText: TextView
     private lateinit var totalCostText: TextView
     private lateinit var currentCredits: TextView
     private lateinit var errorMessage: TextView
@@ -54,7 +55,7 @@ class RentCarActivity : AppCompatActivity() {
         carKilometers = findViewById(R.id.carKilometers)
         carCost = findViewById(R.id.carCost)
         daysSlider = findViewById(R.id.daysSlider)
-        selectedDaysText = findViewById(R.id.selectedDays)  // CHANGED: Updated variable name
+        selectedDaysText = findViewById(R.id.selectedDays)
         totalCostText = findViewById(R.id.totalCost)
         currentCredits = findViewById(R.id.currentCredits)
         errorMessage = findViewById(R.id.errorMessage)
@@ -75,16 +76,18 @@ class RentCarActivity : AppCompatActivity() {
 
     private fun setupSlider() {
         daysSlider.addOnChangeListener { _, value, _ ->
-            selectedDaysCount = value.toInt()  // CHANGED: Updated variable name
+            selectedDaysCount = value.toInt()
             updateTotalCost()
-            selectedDaysText.text = getString(R.string.selected_days_format, selectedDaysCount)  // CHANGED: Updated both names
+            selectedDaysText.text = getString(R.string.selected_days_format, selectedDaysCount)
         }
     }
 
     private fun updateTotalCost() {
-        totalCost = car.dailyCost * selectedDaysCount  // CHANGED: Updated variable name
+        // FIXED: Calculate total cost = daily cost × number of days
+        totalCost = car.dailyCost * selectedDaysCount
         totalCostText.text = getString(R.string.total_cost_format, totalCost)
 
+        // Validate if user has enough credits for TOTAL cost
         if (totalCost > CarRepository.userCredits) {
             errorMessage.text = getString(
                 R.string.insufficient_credits,
@@ -94,6 +97,7 @@ class RentCarActivity : AppCompatActivity() {
             errorMessage.visibility = View.VISIBLE
             saveButton.isEnabled = false
         } else if (totalCost > 400) {
+            // Check if TOTAL cost exceeds 400 credit limit
             errorMessage.text = getString(R.string.rental_limit_exceeded)
             errorMessage.visibility = View.VISIBLE
             saveButton.isEnabled = false
@@ -110,7 +114,8 @@ class RentCarActivity : AppCompatActivity() {
         }
 
         saveButton.setOnClickListener {
-            if (CarRepository.rentCar(car.id)) {
+            // FIXED: Pass total cost (not daily cost) to rentCar function
+            if (CarRepository.rentCar(car.id, totalCost)) {
                 setResult(RESULT_OK)
                 finish()
             } else {
